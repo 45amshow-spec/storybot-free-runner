@@ -5,3 +5,4 @@ Retry after explicit main-branch settings API fix: 2026-12-22T23:xx IST
 Retry with faster FFmpeg setup: 2026-12-22T18:xxZ
 Retry using Chromium-only install (no OS dependency install): 2026-12-22T18:xxZ
 Retry after Bearer auth correction: 2026-12-22T18:xxZ
+Recovery: replace Contents API calls with local checked-out settings plus authenticated git persistence; validate JS syntax first: 2026-12-23T00:xx IST
