@@ -30,12 +30,19 @@ jobs:
           repository: 45amshow-spec/storybot-youtube-agent
           ref: main
           token: ${{ secrets.STORYBOT_REPO_TOKEN }}
+          persist-credentials: true
           path: storybot
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Validate StoryBot JavaScript
+        working-directory: storybot
+        run: |
+          node --check scripts/automation-queue.mjs
+          node --check scripts/upload.mjs
 
       - name: Install FFmpeg (use runner package cache)
         timeout-minutes: 4
