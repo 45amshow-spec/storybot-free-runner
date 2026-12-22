@@ -1,6 +1,9 @@
 name: StoryBot Free Public Runner
 
 on:
+  push:
+    paths:
+      - '.github/queue-now.trigger'
   schedule:
     # Frequent lightweight checks preserve the existing saved-slot scheduler.
     - cron: "3-59/5 * * * *"
