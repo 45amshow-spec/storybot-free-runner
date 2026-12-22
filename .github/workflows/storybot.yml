@@ -1,0 +1,60 @@
+name: StoryBot Free Public Runner
+
+on:
+  schedule:
+    # Frequent lightweight checks preserve the existing saved-slot scheduler.
+    - cron: "3-59/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybot-production-queue
+  cancel-in-progress: false
+
+jobs:
+  generate-render-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out public runner
+        uses: actions/checkout@v4
+
+      - name: Check out private StoryBot source
+        uses: actions/checkout@v4
+        with:
+          repository: 45amshow-spec/storybot-youtube-agent
+          ref: main
+          token: ${{ secrets.STORYBOT_REPO_TOKEN }}
+          path: storybot
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install project dependencies
+        working-directory: storybot
+        run: npm install
+
+      - name: Install Chromium for Playwright
+        working-directory: storybot
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate, render and upload saved queue
+        working-directory: storybot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STORYBOT_REPO_TOKEN }}
+          GITHUB_REPOSITORY: 45amshow-spec/storybot-youtube-agent
+          QUEUE_NEXT_DAY: ${{ github.event_name == 'schedule' }}
+        run: node scripts/automation-queue.mjs
