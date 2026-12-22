@@ -37,11 +37,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install FFmpeg
-        timeout-minutes: 20
+      - name: Install FFmpeg (use runner package cache)
+        timeout-minutes: 4
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends -o Acquire::Retries=5 ffmpeg
+          sudo apt-get install -y --no-install-recommends -o Acquire::Retries=2 ffmpeg
           ffmpeg -version
 
       - name: Install project dependencies
