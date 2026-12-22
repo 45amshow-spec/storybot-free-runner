@@ -37,9 +37,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Verify FFmpeg
+      - name: Install FFmpeg
+        timeout-minutes: 20
         run: |
-          command -v ffmpeg
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends -o Acquire::Retries=5 ffmpeg
           ffmpeg -version
 
       - name: Install project dependencies
