@@ -1,3 +1,4 @@
 Run the saved StoryBot queue once using the existing private source and saved schedule.
 Retry trigger after FFmpeg verification fix: 2026-12-22T18:14Z
 Retry with bounded FFmpeg install: 2026-12-22T18:17Z
+Retry after explicit main-branch settings API fix: 2026-12-22T23:xx IST
