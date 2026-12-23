@@ -5,8 +5,13 @@ on:
     paths:
       - '.github/queue-now.trigger'
   schedule:
-    # Standard five-minute cron expression; GitHub Actions can delay or drop scheduled events.
-    - cron: "*/5 * * * *"
+    # Stagger checks away from the busiest top-of-hour minutes.
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_run:
+    # Hourly Growth Intelligence completion is a second GitHub-native queue trigger.
+    workflows: ["StoryBot Growth Intelligence (Public Runner)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
