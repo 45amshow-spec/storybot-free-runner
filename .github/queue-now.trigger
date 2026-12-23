@@ -10,3 +10,4 @@ Recovery: replace Contents API calls with local checked-out settings plus authen
 Recovery run requested after scheduled production checks stopped appearing: 2026-12-23T14:34+05:30
 Recovery after switching production schedule to standard */5 cron: 2026-12-23T22:xx IST
 Verify retry-safe upload-history persistence and generator timeouts: 2026-12-23T17:xxZ
+Validate lightweight no-due preflight and skip tool installs: 2026-12-23T17:xxZ
