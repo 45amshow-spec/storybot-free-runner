@@ -46,19 +46,27 @@ jobs:
           node --check scripts/automation-queue.mjs
           node --check scripts/generate-story.mjs
           node --check scripts/upload.mjs
+      - name: Check saved schedule before installing video tools
+        id: schedule
+        working-directory: storybot
+        run: node scripts/automation-queue.mjs --check-only
       - name: Install FFmpeg (use runner package cache)
+        if: steps.schedule.outputs.due == 'true'
         timeout-minutes: 4
         run: |
           sudo apt-get install -y --no-install-recommends -o Acquire::Retries=2 ffmpeg
           ffmpeg -version
       - name: Install project dependencies
+        if: steps.schedule.outputs.due == 'true'
         working-directory: storybot
         run: npm install
       - name: Install Chromium for Playwright
+        if: steps.schedule.outputs.due == 'true'
         timeout-minutes: 8
         working-directory: storybot
         run: npx playwright install chromium
       - name: Generate, render and upload saved queue
+        if: steps.schedule.outputs.due == 'true'
         timeout-minutes: 35
         working-directory: storybot
         env:
