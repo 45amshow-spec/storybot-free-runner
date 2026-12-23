@@ -59,7 +59,7 @@ jobs:
           fi
 
           echo "Latest production run status: ${status}; age: ${age}s."
-          if (( age < 1500 )); then
+          if (( age < 0 )); then
             echo "A production check ran within the last 25 minutes. No backup dispatch needed."
             exit 0
           fi
