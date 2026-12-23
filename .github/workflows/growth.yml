@@ -1,6 +1,9 @@
 name: StoryBot Growth Intelligence (Public Runner)
 
 on:
+  push:
+    paths:
+      - '.github/growth-analysis.trigger'
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
