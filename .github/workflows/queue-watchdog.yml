@@ -1,0 +1,53 @@
+name: StoryBot Queue Watchdog (Public Runner)
+
+on:
+  # Independent hourly safety check, deliberately offset from the top of the hour.
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: storybot-queue-watchdog
+  cancel-in-progress: false
+
+jobs:
+  dispatch-if-production-is-stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the latest production queue run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/${GH_REPO}/actions/workflows/storybot.yml/runs?per_page=1")"
+          status="$(jq -r '.workflow_runs[0].status // "none"' <<< "$runs")"
+          created="$(jq -r '.workflow_runs[0].created_at // ""' <<< "$runs")"
+
+          if [[ "$status" == "queued" || "$status" == "in_progress" ]]; then
+            echo "Production queue is already ${status}; no duplicate dispatch."
+            exit 0
+          fi
+
+          age=999999
+          if [[ -n "$created" ]]; then
+            created_epoch="$(date -u -d "$created" +%s)"
+            now_epoch="$(date -u +%s)"
+            age=$((now_epoch - created_epoch))
+          fi
+
+          echo "Latest production run status: ${status}; age: ${age}s."
+          if (( age < 1500 )); then
+            echo "A production check ran within the last 25 minutes. No backup dispatch needed."
+            exit 0
+          fi
+
+          echo "Production checks are stale. Dispatching the saved queue workflow."
+          gh api --method POST "repos/${GH_REPO}/actions/workflows/storybot.yml/dispatches" -f ref=main
+          echo "GitHub accepted the backup workflow dispatch."
