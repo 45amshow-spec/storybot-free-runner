@@ -1,6 +1,9 @@
 name: StoryBot Queue Watchdog (Public Runner)
 
 on:
+  push:
+    paths:
+      - '.github/queue-watchdog.trigger'
   # Independent hourly safety check, deliberately offset from the top of the hour.
   schedule:
     - cron: "41 * * * *"
