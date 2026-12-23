@@ -5,8 +5,8 @@ on:
     paths:
       - '.github/queue-now.trigger'
   schedule:
-    # Frequent lightweight checks preserve the existing saved-slot scheduler.
-    - cron: "3-59/5 * * * *"
+    # Standard five-minute cron expression; GitHub Actions can delay or drop scheduled events.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,6 @@ jobs:
     steps:
       - name: Check out public runner
         uses: actions/checkout@v4
-
       - name: Check out private StoryBot source
         uses: actions/checkout@v4
         with:
@@ -32,33 +31,27 @@ jobs:
           token: ${{ secrets.STORYBOT_REPO_TOKEN }}
           persist-credentials: true
           path: storybot
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - name: Validate StoryBot JavaScript
         working-directory: storybot
         run: |
           node --check scripts/automation-queue.mjs
           node --check scripts/upload.mjs
-
       - name: Install FFmpeg (use runner package cache)
         timeout-minutes: 4
         run: |
           sudo apt-get install -y --no-install-recommends -o Acquire::Retries=2 ffmpeg
           ffmpeg -version
-
       - name: Install project dependencies
         working-directory: storybot
         run: npm install
-
       - name: Install Chromium for Playwright
         timeout-minutes: 8
         working-directory: storybot
         run: npx playwright install chromium
-
       - name: Generate, render and upload saved queue
         working-directory: storybot
         env:
