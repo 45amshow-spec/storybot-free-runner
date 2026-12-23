@@ -8,3 +8,4 @@ Retry after Bearer auth correction: 2026-12-22T18:xxZ
 Recovery: replace Contents API calls with local checked-out settings plus authenticated git persistence; validate JS syntax first: 2026-12-23T00:xx IST
 
 Recovery run requested after scheduled production checks stopped appearing: 2026-12-23T14:34+05:30
+Recovery after switching production schedule to standard */5 cron: 2026-12-23T22:xx IST
