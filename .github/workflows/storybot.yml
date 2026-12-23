@@ -59,6 +59,7 @@ jobs:
         working-directory: storybot
         run: npx playwright install chromium
       - name: Generate, render and upload saved queue
+        timeout-minutes: 35
         working-directory: storybot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
