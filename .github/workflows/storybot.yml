@@ -44,6 +44,7 @@ jobs:
         working-directory: storybot
         run: |
           node --check scripts/automation-queue.mjs
+          node --check scripts/generate-story.mjs
           node --check scripts/upload.mjs
       - name: Install FFmpeg (use runner package cache)
         timeout-minutes: 4
