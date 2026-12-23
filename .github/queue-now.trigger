@@ -6,3 +6,5 @@ Retry with faster FFmpeg setup: 2026-12-22T18:xxZ
 Retry using Chromium-only install (no OS dependency install): 2026-12-22T18:xxZ
 Retry after Bearer auth correction: 2026-12-22T18:xxZ
 Recovery: replace Contents API calls with local checked-out settings plus authenticated git persistence; validate JS syntax first: 2026-12-23T00:xx IST
+
+Recovery run requested after scheduled production checks stopped appearing: 2026-12-23T14:34+05:30
