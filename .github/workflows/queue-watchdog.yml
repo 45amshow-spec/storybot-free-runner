@@ -22,14 +22,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check the latest production queue run
+      - name: Check and recover a stale production queue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          runs="$(gh api "repos/${GH_REPO}/actions/workflows/storybot.yml/runs?per_page=1")"
+
+          runs=""
+          for attempt in 1 2 3; do
+            if runs="$(gh api "repos/${GH_REPO}/actions/workflows/storybot.yml/runs?per_page=1")"; then
+              break
+            fi
+            echo "GitHub run-list request failed; retry ${attempt}/3."
+            sleep $((attempt * 5))
+          done
+          if [[ -z "$runs" ]]; then
+            echo "Could not read the latest production run after three attempts."
+            exit 1
+          fi
+
           status="$(jq -r '.workflow_runs[0].status // "none"' <<< "$runs")"
           created="$(jq -r '.workflow_runs[0].created_at // ""' <<< "$runs")"
 
@@ -52,5 +65,13 @@ jobs:
           fi
 
           echo "Production checks are stale. Dispatching the saved queue workflow."
-          gh api --method POST "repos/${GH_REPO}/actions/workflows/storybot.yml/dispatches" -f ref=main
-          echo "GitHub accepted the backup workflow dispatch."
+          for attempt in 1 2 3; do
+            if gh api --method POST "repos/${GH_REPO}/actions/workflows/storybot.yml/dispatches" -f ref=main; then
+              echo "GitHub accepted the backup workflow dispatch."
+              exit 0
+            fi
+            echo "Backup dispatch failed; retry ${attempt}/3."
+            sleep $((attempt * 10))
+          done
+          echo "GitHub did not accept the backup dispatch after three attempts."
+          exit 1
