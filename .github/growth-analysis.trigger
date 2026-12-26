@@ -1,1 +1,1 @@
-Run Growth Intelligence with corrected renderer attribution and video quality safeguards. 2026-12-26T08:24:03.712Z
+Rebuild growth report with explicit historical renderer attribution. 2026-12-26T08:25:28.178Z
